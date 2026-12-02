@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Assignment Top Sheet — DIU</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#f3f5f2; --surface:#ffffff; --surface2:#eef2ee; --ink:#17211a; --muted:#5b6b5f;
+    --line:#d8e0d8; --green:#0a6b3a; --green-dark:#084f2c; --green-soft:#e6f2e9;
+    --gold:#c9a86a; --radius:14px; --shadow:0 8px 30px rgba(20,40,25,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#121613; --surface:#1a1f1b; --surface2:#222824; --ink:#eef3ef; --muted:#a8b8ab; --line:#2f3a32; --green:#2fbf71; --green-dark:#7be0a3; --green-soft:#1e2e23; --shadow:0 8px 30px rgba(0,0,0,.35); }
+  }
+  *{box-sizing:border-box}
+  html,body{overflow-x:clip;max-width:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.5}
+  button,input,select,textarea{font:inherit}
+  button,[role="button"],select,input:not([type="checkbox"]){min-height:44px}
+  .wrap{max-width:1220px;margin:0 auto;padding:20px 16px 40px}
+  /* Header */
+  .top{padding:8px 0 18px}
+  .top h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(26px,4vw,38px);line-height:1.05;margin:0;letter-spacing:-.02em;font-weight:700}
+  .top h1 span{color:var(--green)}
+  .top p{margin:8px 0 0;color:var(--muted);max-width:640px;font-size:15.5px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .badge{font-size:12.5px;font-weight:600;letter-spacing:.02em;background:var(--surface);border:1px solid var(--line);padding:7px 11px;border-radius:999px}
+  .badge b{color:var(--green)}
+  /* Tabs */
+  .tabs{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px;gap:5px;max-width:520px;margin:18px 0}
+  .tabs button{flex:1;border:0;background:transparent;border-radius:999px;padding:10px 14px;font-weight:700;cursor:pointer;color:var(--muted)}
+  .tabs button[aria-selected="true"]{background:var(--green);color:#fff}
+  .tabs button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  /* Layout */
+  .layout{display:grid;grid-template-columns:400px minmax(0,1fr);gap:20px;align-items:start}
+  .layout>*{min-width:0}
+  @media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}
+  @media(max-width:640px){
+    .grid2{grid-template-columns:1fr !important}
+    .student-row{grid-template-columns:28px minmax(0,1fr) !important}
+    .student-row>div:last-child{grid-column:2}
+    .tabs{flex-direction:column;border-radius:18px}
+    .tabs button{width:100%}
+    .wrap{padding:14px 12px 32px}
+  }
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);min-width:0;overflow:hidden}
+  .form-card{padding:18px}
+  .form-card h2{margin:0 0 4px;font-size:17px}
+  .form-card>p{margin:0 0 16px;color:var(--muted);font-size:13.5px}
+  .section-label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--green);font-weight:800;margin:18px 0 10px}
+  .section-label:first-of-type{margin-top:6px}
+  .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+  .field{display:flex;flex-direction:column;gap:5px;margin-bottom:10px;min-width:0}
+  .field label{font-size:13px;font-weight:650}
+  .field input{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 12px;outline:none}
+  .field input:focus{border-color:var(--green);box-shadow:0 0 0 3px var(--green-soft);background:var(--surface)}
+  .field input::placeholder{color:#9aa79d}
+  .student-row{display:grid;grid-template-columns:28px 1fr 1.35fr;gap:8px;align-items:end;margin-bottom:8px}
+  .student-row .num{height:44px;display:grid;place-items:center;background:var(--green-soft);color:var(--green);font-weight:800;border-radius:9px;font-size:13px}
+  .student-row input{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 11px}
+  .student-row input:focus{border-color:var(--green);outline:none;box-shadow:0 0 0 3px var(--green-soft)}
+  .sr-label{font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px;display:block}
+  .actions{display:flex;flex-direction:column;gap:9px;margin-top:18px}
+  .btn{border:0;border-radius:11px;padding:13px 16px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+  .btn-primary{background:var(--green);color:#fff;font-size:15.5px}
+  .btn-primary:hover{background:var(--green-dark)}
+  .btn-primary:disabled{opacity:.6;cursor:wait}
+  .btn-ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+  .hint{font-size:12.5px;color:var(--muted);text-align:center;margin:2px 0 0}
+  .status{font-size:13px;text-align:center;min-height:18px;color:var(--green);font-weight:600}
+  /* Preview */
+  .preview-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+  .preview-head strong{font-size:14px}
+  .preview-head span{font-size:12.5px;color:var(--muted);background:var(--surface2);padding:5px 9px;border-radius:999px;white-space:nowrap}
+  .preview-body{padding:18px;background:#dfe5df;overflow:hidden;max-width:100%}
+  @media (prefers-color-scheme: dark){.preview-body{background:#0f130f}}
+  @media(max-width:640px){.preview-body{padding:10px}}
+  .sheet-scale{overflow:hidden;margin:0 auto;max-width:100%}
+  /* ===== THE SHEET (exact top sheet) ===== */
+  .sheet{background:#fff;color:#000;width:794px;min-height:1123px;padding:42px 48px 36px;font-family:"Times New Roman",Times,serif;transform-origin:top left;box-shadow:0 4px 24px rgba(0,0,0,.18)}
+  .sheet *{color:#000}
+  .sheet .uni{ text-align:center; }
+  .sheet .uni h2{margin:0;font-size:26px;line-height:1.1;letter-spacing:.01em}
+  .sheet .uni .dept{font-size:16.5px;font-weight:700;margin-top:3px}
+  .sheet .uni .fac{font-size:15px;margin-top:1px}
+  .sheet .uni .title{font-size:19px;font-weight:800;letter-spacing:.06em;margin-top:14px;text-decoration:underline;text-underline-offset:4px}
+  .sheet .uni .subtitle{font-size:14.5px;font-style:italic;margin-top:5px}
+  .sheet table{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}
+  .sheet td,.sheet th{border:1px solid #000;padding:6px 8px;vertical-align:top;text-align:left}
+  .sheet .lbl{font-weight:700;white-space:nowrap;width:118px}
+  .sheet .filled{font-weight:400;word-break:break-word}
+  .sheet .block-title{font-weight:800;font-size:14.5px;background:#f0f0f0}
+  .sheet .center{text-align:center}
+  .sheet .rubric{font-size:12.2px}
+  .sheet .rubric td,.sheet .rubric th{padding:5px 5px;text-align:center;vertical-align:middle}
+  .sheet .rubric .left{text-align:left}
+  .sheet .note{margin-top:14px;font-size:13.5px;line-height:1.45}
+  .sheet .note b{font-weight:800}
+  .sheet .sign{margin-top:38px;font-size:14.5px;font-weight:700}
+  .sheet .sign .line{display:inline-block;border-bottom:1px solid #000;min-width:230px;height:18px;vertical-align:bottom;margin-left:8px}
+  .foot-note{margin-top:14px;font-size:12.5px;color:var(--muted);text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>DIU Assignment <span>Top Sheet</span></h1>
+    <p>Form e information type korlei niche live preview update hobe — tarpor ek click e original DIU format er PDF download hobe. Individual ar Group, dui version-i ache.</p>
+    <div class="badges">
+      <span class="badge"><b>DIU</b> · CSE Department</span>
+      <span class="badge">Rubric-wise · <b>5 Marks</b></span>
+      <span class="badge">Output · <b>A4 PDF</b></span>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Sheet type">
+      <button role="tab" id="tab-ind" aria-selected="true" onclick="setMode('individual')">👤 Individual Sheet</button>
+      <button role="tab" id="tab-grp" aria-selected="false" onclick="setMode('group')">👥 Group Sheet (5 Members)</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- FORM -->
+    <section class="card form-card" aria-label="Fill the form">
+      <h2 id="formTitle">Individual Assignment — Details</h2>
+      <p id="formSub">1 jon student er jonno. Marks er column gula teacher er jonno blank thakbe.</p>
+
+      <div class="section-label">Course Information</div>
+      <div class="grid2">
+        <div class="field"><label for="courseCode">Course Code</label><input id="courseCode" placeholder="e.g. CSE225" autocomplete="off"></div>
+        <div class="field"><label for="section">Section</label><input id="section" placeholder="e.g. 68_F" autocomplete="off"></div>
+      </div>
+      <div class="field"><label for="courseTitle">Course Title</label><input id="courseTitle" placeholder="e.g. Data Communication" autocomplete="off"></div>
+      <div class="field"><label for="semester">Semester</label><input id="semester" placeholder="e.g. Fall 2026" autocomplete="off"></div>
+      <div class="field"><label for="topic">Topic / Title</label><input id="topic" placeholder="Assignment topic — e.g. Error Detection and Correction" autocomplete="off"></div>
+
+      <div class="section-label">Submitted To</div>
+      <div class="field"><label for="teacherName">Teacher Name</label><input id="teacherName" placeholder="e.g. Dr. Md. Fokhray Hossain" autocomplete="off"></div>
+      <div class="field"><label for="designation">Designation</label><input id="designation" placeholder="e.g. Professor, Dept. of CSE" autocomplete="off"></div>
+
+      <div class="section-label" id="studentLabel">Submitted By — Student</div>
+      <div id="studentInputs"></div>
+
+      <div class="actions">
+        <button class="btn btn-primary" id="downloadBtn" onclick="downloadPDF()">⬇ &nbsp;Download PDF</button>
+        <button class="btn btn-ghost" onclick="clearForm()">Clear All Fields</button>
+        <div class="status" id="status" aria-live="polite"></div>
+        <p class="hint">PDF ta A4 size e ashbe — print kore assignment er upore lagiye dilei hobe.</p>
+      </div>
+    </section>
+
+    <!-- PREVIEW -->
+    <section class="card" aria-label="Live preview">
+      <div class="preview-head"><strong>Live Preview</strong><span id="previewTag">Individual · A4</span></div>
+      <div class="preview-body">
+        <div class="sheet-scale" id="sheetScale">
+          <div class="sheet" id="sheet">
+            <div class="uni">
+              <h2>Daffodil International University</h2>
+              <div class="dept">Department of Computer Science and Engineering</div>
+              <div class="fac">Faculty of Science and Information Technology</div>
+              <div class="title">ASSIGNMENT EVALUATION SHEET</div>
+              <div class="subtitle" id="sheetSubtitle">Individual Assessment — Rubric-wise Marks</div>
+            </div>
+
+            <table>
+              <tr><td class="lbl">Course Code:</td><td class="filled" id="pCourseCode"></td><td class="lbl">Course Title:</td><td class="filled" id="pCourseTitle"></td></tr>
+              <tr><td class="lbl">Semester:</td><td class="filled" id="pSemester"></td><td class="lbl">Section:</td><td class="filled" id="pSection"></td></tr>
+              <tr><td class="lbl">Topic/Title:</td><td class="filled" id="pTopic" colspan="3"></td></tr>
+            </table>
+
+            <table>
+              <tr><td class="block-title" colspan="2">Submitted To</td></tr>
+              <tr><td class="lbl">Teacher Name:</td><td class="filled" id="pTeacher"></td></tr>
+              <tr><td class="lbl">Designation:</td><td class="filled" id="pDesignation"></td></tr>
+            </table>
+
+            <table>
+              <tr><td class="block-title" colspan="3">Submitted By</td></tr>
+              <tr><th class="center" style="width:52px">SL</th><th style="width:210px">ID</th><th>Name</th></tr>
+              <tbody id="pStudents"></tbody>
+            </table>
+
+            <div style="margin-top:16px;font-weight:800;font-size:14.5px" id="rubricTitle">Rubric-wise Marks: <span style="font-weight:400;font-style:italic">(To be filled out by the course teacher)</span></div>
+            <table class="rubric">
+              <tr>
+                <td class="left" colspan="2" style="font-weight:700">Assessment Type</td>
+                <td style="font-weight:700">Individual (1)</td>
+                <td colspan="3" style="font-weight:700" id="pAssessType">Individual (4)</td>
+                <td></td><td></td>
+              </tr>
+              <tr>
+                <th style="width:36px">SL</th>
+                <th style="width:118px">Student ID</th>
+                <th>Relevant<br>Knowledge<br>(1)</th>
+                <th>Defining<br>Problem<br>Statement<br>(1)</th>
+                <th>Use of<br>Appropriate<br>Method /<br>Formula<br>(2)</th>
+                <th>Findings /<br>Solution<br>(1)</th>
+                <th style="width:58px">Total<br>(5)</th>
+                <th style="width:92px">Remarks</th>
+              </tr>
+              <tbody id="pRubricRows"></tbody>
+            </table>
+
+            <p class="note" id="pNote"><b>Assessment Note:</b> All criteria (5 marks) will be assessed individually for the student.</p>
+            <p class="sign">Course Teacher Signature with Date: <span class="line"></span></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <p class="foot-note">Daffodil International University · Department of Computer Science and Engineering · Faculty of Science and Information Technology</p>
+</div>
+
+<script>
+var mode = 'individual';
+var inputs = ['courseCode','courseTitle','semester','section','topic','teacherName','designation'];
+
+function buildStudentInputs(){
+  var wrap = document.getElementById('studentInputs');
+  wrap.innerHTML = '';
+  var count = (mode === 'group') ? 5 : 1;
+  for(var i=0;i<count;i++){
+    var row = document.createElement('div');
+    row.className = 'student-row';
+    row.innerHTML = '<div class="num">'+(i+1)+'</div>'
+      + '<div><span class="sr-label">Student ID</span><input data-student="'+i+'" data-field="id" placeholder="e.g. 251-15-XXXX" autocomplete="off"></div>'
+      + '<div><span class="sr-label">Student Name</span><input data-student="'+i+'" data-field="name" placeholder="Full name" autocomplete="off"></div>';
+    wrap.appendChild(row);
+  }
+  // re-bind + restore values
+  var all = wrap.querySelectorAll('input');
+  for(var j=0;j<all.length;j++){
+    all[j].addEventListener('input', render);
+    var idx = all[j].getAttribute('data-student'), f = all[j].getAttribute('data-field');
+    if(window._students && window._students[idx]) all[j].value = window._students[idx][f] || '';
+  }
+}
+window._students = [{id:'',name:''},{id:'',name:''},{id:'',name:''},{id:'',name:''},{id:'',name:''}];
+
+function collectStudents(){
+  var els = document.querySelectorAll('#studentInputs input');
+  els.forEach(function(el){
+    var i = +el.getAttribute('data-student'), f = el.getAttribute('data-field');
+    if(!window._students[i]) window._students[i]={id:'',name:''};
+    window._students[i][f]=el.value;
+  });
+}
+
+function setMode(m){
+  collectStudents();
+  mode = m;
+  document.getElementById('tab-ind').setAttribute('aria-selected', m==='individual' ? 'true':'false');
+  document.getElementById('tab-grp').setAttribute('aria-selected', m==='group' ? 'true':'false');
+  document.getElementById('formTitle').textContent = m==='group' ? 'Group Assignment — Details' : 'Individual Assignment — Details';
+  document.getElementById('formSub').textContent = m==='group' ? '5 jon member er jonno. Marks er column gula teacher er jonno blank thakbe.' : '1 jon student er jonno. Marks er column gula teacher er jonno blank thakbe.';
+  document.getElementById('studentLabel').textContent = m==='group' ? 'Submitted By — Group Members (5)' : 'Submitted By — Student';
+  document.getElementById('previewTag').textContent = m==='group' ? 'Group · A4' : 'Individual · A4';
+  buildStudentInputs();
+  render();
+}
+
+function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+
+function render(){
+  collectStudents();
+  document.getElementById('pCourseCode').textContent = document.getElementById('courseCode').value;
+  document.getElementById('pCourseTitle').textContent = document.getElementById('courseTitle').value;
+  document.getElementById('pSemester').textContent = document.getElementById('semester').value;
+  document.getElementById('pSection').textContent = document.getElementById('section').value;
+  document.getElementById('pTopic').textContent = document.getElementById('topic').value;
+  document.getElementById('pTeacher').textContent = document.getElementById('teacherName').value;
+  document.getElementById('pDesignation').textContent = document.getElementById('designation').value;
+
+  var isGroup = mode==='group';
+  document.getElementById('sheetSubtitle').textContent = isGroup ? 'Group Assessment — Individual Student Rubric-wise Marks' : 'Individual Assessment — Rubric-wise Marks';
+  document.getElementById('rubricTitle').innerHTML = isGroup
+    ? 'Group Members Rubric-wise Marks: <span style="font-weight:400;font-style:italic">(To be filled out by the course teacher)</span>'
+    : 'Rubric-wise Marks: <span style="font-weight:400;font-style:italic">(To be filled out by the course teacher)</span>';
+  document.getElementById('pAssessType').textContent = isGroup ? 'Group Assessment (4)' : 'Individual (4)';
+  document.getElementById('pNote').innerHTML = isGroup
+    ? '<b>Assessment Note:</b> Relevant Knowledge (1 mark) will be assessed individually through questions on each student\u2019s contribution and understanding. The remaining criteria (4 marks) will be assessed as a group.'
+    : '<b>Assessment Note:</b> All criteria (5 marks) will be assessed individually for the student.';
+
+  var count = isGroup ? 5 : 1;
+  var sHtml='', rHtml='';
+  for(var i=0;i<count;i++){
+    var st = window._students[i] || {id:'',name:''};
+    sHtml += '<tr><td class="center">'+(i+1)+'</td><td>'+esc(st.id)+'</td><td>'+esc(st.name)+'</td></tr>';
+    rHtml += '<tr><td>'+(i+1)+'</td><td>'+esc(st.id)+'</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>';
+  }
+  document.getElementById('pStudents').innerHTML = sHtml;
+  document.getElementById('pRubricRows').innerHTML = rHtml;
+  fitSheet();
+}
+
+function fitSheet(){
+  var scaler = document.getElementById('sheetScale');
+  var sheet = document.getElementById('sheet');
+  if(!scaler || !sheet) return;
+  var avail = scaler.parentElement.clientWidth - 36;
+  if(avail <= 0) avail = scaler.clientWidth;
+  var scale = Math.min(1, avail / 794);
+  sheet.style.transform = 'scale(' + scale + ')';
+  scaler.style.width = (794 * scale) + 'px';
+  scaler.style.height = (sheet.offsetHeight * scale) + 'px';
+}
+
+function clearForm(){
+  inputs.forEach(function(id){ document.getElementById(id).value=''; });
+  window._students = [{id:'',name:''},{id:'',name:''},{id:'',name:''},{id:'',name:''},{id:'',name:''}];
+  buildStudentInputs(); render();
+  document.getElementById('status').textContent = 'Sob field clear hoye geche.';
+  setTimeout(function(){ document.getElementById('status').textContent=''; }, 2500);
+}
+
+async function downloadPDF(){
+  var btn = document.getElementById('downloadBtn');
+  var status = document.getElementById('status');
+  btn.disabled = true; btn.textContent = 'PDF banano hocche…'; status.textContent = '';
+  try{
+    if(typeof html2canvas === 'undefined' || typeof window.jspdf === 'undefined') throw new Error('Library load hoyni — internet check kore abar try koro.');
+    // Clone sheet at full A4 width for crisp capture
+    var original = document.getElementById('sheet');
+    var clone = original.cloneNode(true);
+    clone.style.transform = 'none';
+    clone.style.position = 'fixed'; clone.style.left = '-9999px'; clone.style.top = '0';
+    clone.style.width = '794px'; clone.style.minHeight = '1123px';
+    document.body.appendChild(clone);
+    // ensure clone content is current (cloneNode copies current DOM incl. rendered text)
+    var canvas = await html2canvas(clone, { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false });
+    document.body.removeChild(clone);
+    var imgData = canvas.toDataURL('image/jpeg', 0.98);
+    var jsPDF = window.jspdf.jsPDF;
+    var pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+    var pageW = 210, pageH = 297;
+    var imgH = canvas.height * pageW / canvas.width;
+    if(imgH <= pageH){
+      pdf.addImage(imgData, 'JPEG', 0, 0, pageW, imgH);
+    } else {
+      // Fit to one page (top sheet is one page by design)
+      pdf.addImage(imgData, 'JPEG', 0, 0, pageW, pageH);
+    }
+    var code = (document.getElementById('courseCode').value || 'Assignment').trim().replace(/\s+/g,'-');
+    var suffix = mode === 'group' ? 'Group' : 'Individual';
+    pdf.save('DIU_Top_Sheet_' + suffix + '_' + code + '.pdf');
+    status.textContent = '✓ PDF download hoye geche — check your downloads.';
+  }catch(e){
+    status.textContent = 'PDF banate problem hoyeche: ' + (e.message || e) + ' Abar try koro.';
+    status.style.color = '#c0392b';
+    setTimeout(function(){ status.style.color=''; }, 4000);
+  }
+  btn.disabled = false; btn.innerHTML = '⬇ &nbsp;Download PDF';
+}
+
+// bind common inputs
+inputs.forEach(function(id){ document.getElementById(id).addEventListener('input', render); });
+window.addEventListener('resize', fitSheet);
+buildStudentInputs();
+render();
+// fonts/layout settle
+setTimeout(fitSheet, 100); setTimeout(fitSheet, 500);
+</script>
+</body>
+</html>
