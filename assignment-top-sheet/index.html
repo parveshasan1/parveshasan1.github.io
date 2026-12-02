@@ -70,6 +70,9 @@
   .btn-primary{background:var(--green);color:#fff;font-size:15.5px}
   .btn-primary:hover{background:var(--green-dark)}
   .btn-primary:disabled{opacity:.6;cursor:wait}
+  .btn-photo{background:var(--green-soft);color:var(--green-dark);border:1px solid var(--green);font-size:15.5px}
+  .btn-photo:hover{border-color:var(--green-dark)}
+  .btn-photo:disabled{opacity:.6;cursor:wait}
   .btn-ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
   .hint{font-size:12.5px;color:var(--muted);text-align:center;margin:2px 0 0}
   .status{font-size:13px;text-align:center;min-height:18px;color:var(--green);font-weight:600}
@@ -110,11 +113,11 @@
 <div class="wrap">
   <header class="top">
     <h1>DIU Assignment <span>Top Sheet</span></h1>
-    <p>Form e information type korlei niche live preview update hobe — tarpor ek click e original DIU format er PDF download hobe. Individual ar Group, dui version-i ache.</p>
+    <p>Form e information type korlei niche live preview update hobe — tarpor ek click e original DIU format er PDF ba Photo (PNG) download hobe. Individual ar Group, dui version-i ache.</p>
     <div class="badges">
       <span class="badge"><b>DIU</b> · CSE Department</span>
       <span class="badge">Rubric-wise · <b>5 Marks</b></span>
-      <span class="badge">Output · <b>A4 PDF</b></span>
+      <span class="badge">Output · <b>A4 PDF / PNG</b></span>
     </div>
 
     <div class="tabs" role="tablist" aria-label="Sheet type">
@@ -147,9 +150,10 @@
 
       <div class="actions">
         <button class="btn btn-primary" id="downloadBtn" onclick="downloadPDF()">⬇ &nbsp;Download PDF</button>
+        <button class="btn btn-photo" id="downloadPhotoBtn" onclick="downloadPhoto()">🖼️ &nbsp;Download Photo (PNG)</button>
         <button class="btn btn-ghost" onclick="clearForm()">Clear All Fields</button>
         <div class="status" id="status" aria-live="polite"></div>
-        <p class="hint">PDF ta A4 size e ashbe — print kore assignment er upore lagiye dilei hobe.</p>
+        <p class="hint">PDF ba Photo — dutai A4 size e ashbe. PDF print er jonno, Photo (PNG) share ba submit er jonno shohoj.</p>
       </div>
     </section>
 
@@ -318,22 +322,36 @@ function clearForm(){
   setTimeout(function(){ document.getElementById('status').textContent=''; }, 2500);
 }
 
+async function captureSheetCanvas(){
+  // Clone sheet at full A4 width for crisp capture
+  var original = document.getElementById('sheet');
+  var clone = original.cloneNode(true);
+  clone.style.transform = 'none';
+  clone.style.position = 'fixed'; clone.style.left = '-9999px'; clone.style.top = '0';
+  clone.style.width = '794px'; clone.style.minHeight = '1123px';
+  document.body.appendChild(clone);
+  try{
+    // ensure clone content is current (cloneNode copies current DOM incl. rendered text)
+    return await html2canvas(clone, { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false });
+  } finally {
+    if(clone.parentNode) document.body.removeChild(clone);
+  }
+}
+
+function outputFileBase(){
+  var code = (document.getElementById('courseCode').value || 'Assignment').trim().replace(/\s+/g,'-');
+  var suffix = mode === 'group' ? 'Group' : 'Individual';
+  return 'DIU_Top_Sheet_' + suffix + '_' + code;
+}
+
 async function downloadPDF(){
   var btn = document.getElementById('downloadBtn');
   var status = document.getElementById('status');
+  status.style.color = '';
   btn.disabled = true; btn.textContent = 'PDF banano hocche…'; status.textContent = '';
   try{
     if(typeof html2canvas === 'undefined' || typeof window.jspdf === 'undefined') throw new Error('Library load hoyni — internet check kore abar try koro.');
-    // Clone sheet at full A4 width for crisp capture
-    var original = document.getElementById('sheet');
-    var clone = original.cloneNode(true);
-    clone.style.transform = 'none';
-    clone.style.position = 'fixed'; clone.style.left = '-9999px'; clone.style.top = '0';
-    clone.style.width = '794px'; clone.style.minHeight = '1123px';
-    document.body.appendChild(clone);
-    // ensure clone content is current (cloneNode copies current DOM incl. rendered text)
-    var canvas = await html2canvas(clone, { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false });
-    document.body.removeChild(clone);
+    var canvas = await captureSheetCanvas();
     var imgData = canvas.toDataURL('image/jpeg', 0.98);
     var jsPDF = window.jspdf.jsPDF;
     var pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
@@ -345,9 +363,7 @@ async function downloadPDF(){
       // Fit to one page (top sheet is one page by design)
       pdf.addImage(imgData, 'JPEG', 0, 0, pageW, pageH);
     }
-    var code = (document.getElementById('courseCode').value || 'Assignment').trim().replace(/\s+/g,'-');
-    var suffix = mode === 'group' ? 'Group' : 'Individual';
-    pdf.save('DIU_Top_Sheet_' + suffix + '_' + code + '.pdf');
+    pdf.save(outputFileBase() + '.pdf');
     status.textContent = '✓ PDF download hoye geche — check your downloads.';
   }catch(e){
     status.textContent = 'PDF banate problem hoyeche: ' + (e.message || e) + ' Abar try koro.';
@@ -355,6 +371,29 @@ async function downloadPDF(){
     setTimeout(function(){ status.style.color=''; }, 4000);
   }
   btn.disabled = false; btn.innerHTML = '⬇ &nbsp;Download PDF';
+}
+
+async function downloadPhoto(){
+  var btn = document.getElementById('downloadPhotoBtn');
+  var status = document.getElementById('status');
+  status.style.color = '';
+  btn.disabled = true; btn.textContent = 'Photo banano hocche…'; status.textContent = '';
+  try{
+    if(typeof html2canvas === 'undefined') throw new Error('Library load hoyni — internet check kore abar try koro.');
+    var canvas = await captureSheetCanvas();
+    var link = document.createElement('a');
+    link.download = outputFileBase() + '.png';
+    link.href = canvas.toDataURL('image/png');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    status.textContent = '✓ Photo (PNG) download hoye geche — check your downloads.';
+  }catch(e){
+    status.textContent = 'Photo banate problem hoyeche: ' + (e.message || e) + ' Abar try koro.';
+    status.style.color = '#c0392b';
+    setTimeout(function(){ status.style.color=''; }, 4000);
+  }
+  btn.disabled = false; btn.innerHTML = '🖼️ &nbsp;Download Photo (PNG)';
 }
 
 // bind common inputs
