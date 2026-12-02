@@ -10,50 +10,59 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
   :root{
-    --bg:#f3f5f2; --surface:#ffffff; --surface2:#eef2ee; --ink:#17211a; --muted:#5b6b5f;
+    --bg:#eef1ee; --surface:#ffffff; --surface2:#eef2ee; --ink:#17211a; --muted:#5b6b5f;
     --line:#d8e0d8; --green:#0a6b3a; --green-dark:#084f2c; --green-soft:#e6f2e9;
     --gold:#c9a86a; --radius:14px; --shadow:0 8px 30px rgba(20,40,25,.08);
+    --bar-shadow:0 10px 34px rgba(20,40,25,.14);
   }
   @media (prefers-color-scheme: dark){
-    :root{ --bg:#121613; --surface:#1a1f1b; --surface2:#222824; --ink:#eef3ef; --muted:#a8b8ab; --line:#2f3a32; --green:#2fbf71; --green-dark:#7be0a3; --green-soft:#1e2e23; --shadow:0 8px 30px rgba(0,0,0,.35); }
+    :root{ --bg:#10130f; --surface:#1a1f1b; --surface2:#222824; --ink:#eef3ef; --muted:#a8b8ab; --line:#2f3a32; --green:#2fbf71; --green-dark:#7be0a3; --green-soft:#1e2e23; --shadow:0 8px 30px rgba(0,0,0,.35); --bar-shadow:0 10px 34px rgba(0,0,0,.5); }
   }
   *{box-sizing:border-box}
   html,body{overflow-x:clip;max-width:100%}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.5}
   button,input,select,textarea{font:inherit}
   button,[role="button"],select,input:not([type="checkbox"]){min-height:44px}
-  .wrap{max-width:1220px;margin:0 auto;padding:20px 16px 40px}
-  /* Header */
-  .top{padding:8px 0 18px}
-  .top h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(26px,4vw,38px);line-height:1.05;margin:0;letter-spacing:-.02em;font-weight:700}
+  .wrap{max-width:1080px;margin:0 auto;padding:22px 16px 44px}
+  svg.ic{width:18px;height:18px;flex:none}
+
+  /* ---------- Header ---------- */
+  .top{padding:6px 2px 16px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px}
+  .top h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(26px,4vw,36px);line-height:1.05;margin:0;letter-spacing:-.02em;font-weight:700}
   .top h1 span{color:var(--green)}
-  .top p{margin:8px 0 0;color:var(--muted);max-width:640px;font-size:15.5px}
-  .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-  .badge{font-size:12.5px;font-weight:600;letter-spacing:.02em;background:var(--surface);border:1px solid var(--line);padding:7px 11px;border-radius:999px}
+  .top p{margin:8px 0 0;color:var(--muted);max-width:600px;font-size:15px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px}
+  .badge{font-size:12.5px;font-weight:600;letter-spacing:.02em;background:var(--surface);border:1px solid var(--line);padding:7px 11px;border-radius:999px;white-space:nowrap}
   .badge b{color:var(--green)}
-  /* Tabs */
-  .tabs{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px;gap:5px;max-width:520px;margin:18px 0}
-  .tabs button{flex:1;border:0;background:transparent;border-radius:999px;padding:10px 14px;font-weight:700;cursor:pointer;color:var(--muted)}
-  .tabs button[aria-selected="true"]{background:var(--green);color:#fff}
-  .tabs button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-  /* Layout */
-  .layout{display:grid;grid-template-columns:400px minmax(0,1fr);gap:20px;align-items:start}
-  .layout>*{min-width:0}
-  @media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}
-  @media(max-width:640px){
-    .grid2{grid-template-columns:1fr !important}
-    .student-row{grid-template-columns:28px minmax(0,1fr) !important}
-    .student-row>div:last-child{grid-column:2}
-    .tabs{flex-direction:column;border-radius:18px}
-    .tabs button{width:100%}
-    .wrap{padding:14px 12px 32px}
-  }
+
+  /* ---------- Action bar (sticky) ---------- */
+  .actionbar{position:sticky;top:10px;z-index:30;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--bar-shadow);padding:12px;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+  .tabs{display:flex;background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px}
+  .tabs button{border:0;background:transparent;border-radius:999px;padding:9px 16px;font-weight:700;cursor:pointer;color:var(--muted);display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+  .tabs button svg{width:17px;height:17px}
+  .tabs button[aria-selected="true"]{background:var(--green);color:#fff;box-shadow:0 2px 8px rgba(10,107,58,.35)}
+  .tabs button:focus-visible,.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .dl-group{display:flex;flex-wrap:wrap;gap:9px;margin-left:auto}
+  .btn{border:0;border-radius:11px;padding:11px 18px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:9px;font-size:15px;transition:background .15s ease,border-color .15s ease,transform .05s ease}
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:var(--green);color:#fff;box-shadow:0 4px 14px rgba(10,107,58,.30)}
+  .btn-primary:hover{background:var(--green-dark)}
+  .btn-photo{background:var(--green-soft);color:var(--green-dark);border:1.5px solid var(--green)}
+  .btn-photo:hover{border-color:var(--green-dark);background:var(--surface)}
+  .btn-ghost{background:transparent;border:1px solid var(--line);color:var(--muted);font-weight:700;padding:11px 14px}
+  .btn-ghost:hover{color:var(--ink);border-color:var(--muted)}
+  .btn:disabled{opacity:.6;cursor:wait}
+  .status{flex-basis:100%;font-size:13.5px;min-height:0;color:var(--green);font-weight:600;text-align:right}
+  .status:empty{display:none}
+
+  /* ---------- Cards & form ---------- */
   .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);min-width:0;overflow:hidden}
-  .form-card{padding:18px}
+  .form-card{padding:20px;margin-top:20px}
   .form-card h2{margin:0 0 4px;font-size:17px}
-  .form-card>p{margin:0 0 16px;color:var(--muted);font-size:13.5px}
-  .section-label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--green);font-weight:800;margin:18px 0 10px}
-  .section-label:first-of-type{margin-top:6px}
+  .form-card>p{margin:0 0 6px;color:var(--muted);font-size:13.5px}
+  .section-label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--green);font-weight:800;margin:20px 0 10px;padding-top:16px;border-top:1px solid var(--line)}
+  .section-label:first-of-type{margin-top:12px;padding-top:0;border-top:0}
+  .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
   .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
   .field{display:flex;flex-direction:column;gap:5px;margin-bottom:10px;min-width:0}
   .field label{font-size:13px;font-weight:650}
@@ -65,27 +74,38 @@
   .student-row input{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 11px}
   .student-row input:focus{border-color:var(--green);outline:none;box-shadow:0 0 0 3px var(--green-soft)}
   .sr-label{font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px;display:block}
-  .actions{display:flex;flex-direction:column;gap:9px;margin-top:18px}
-  .btn{border:0;border-radius:11px;padding:13px 16px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
-  .btn-primary{background:var(--green);color:#fff;font-size:15.5px}
-  .btn-primary:hover{background:var(--green-dark)}
-  .btn-primary:disabled{opacity:.6;cursor:wait}
-  .btn-photo{background:var(--green-soft);color:var(--green-dark);border:1px solid var(--green);font-size:15.5px}
-  .btn-photo:hover{border-color:var(--green-dark)}
-  .btn-photo:disabled{opacity:.6;cursor:wait}
-  .btn-ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
-  .hint{font-size:12.5px;color:var(--muted);text-align:center;margin:2px 0 0}
-  .status{font-size:13px;text-align:center;min-height:18px;color:var(--green);font-weight:600}
-  /* Preview */
-  .preview-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
-  .preview-head strong{font-size:14px}
-  .preview-head span{font-size:12.5px;color:var(--muted);background:var(--surface2);padding:5px 9px;border-radius:999px;white-space:nowrap}
-  .preview-body{padding:18px;background:#dfe5df;overflow:hidden;max-width:100%}
-  @media (prefers-color-scheme: dark){.preview-body{background:#0f130f}}
-  @media(max-width:640px){.preview-body{padding:10px}}
+  .form-hint{font-size:12.5px;color:var(--muted);margin:14px 0 0}
+
+  /* ---------- Document viewer ---------- */
+  .viewer{margin-top:22px}
+  .viewer-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--surface)}
+  .viewer-file{display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:700;min-width:0}
+  .viewer-file svg{color:var(--green)}
+  .viewer-file span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .viewer-meta{font-size:12.5px;color:var(--muted);background:var(--surface2);padding:5px 10px;border-radius:999px;white-space:nowrap}
+  .preview-body{padding:26px 18px;background:#dde3dd;overflow:hidden;max-width:100%}
+  @media (prefers-color-scheme: dark){.preview-body{background:#0b0e0b}}
+  .viewer-foot{padding:11px 16px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
   .sheet-scale{overflow:hidden;margin:0 auto;max-width:100%}
+  .foot-note{margin-top:16px;font-size:12.5px;color:var(--muted);text-align:center}
+
+  @media(max-width:760px){
+    .grid3{grid-template-columns:1fr}
+    .grid2{grid-template-columns:1fr}
+    .student-row{grid-template-columns:28px minmax(0,1fr)}
+    .student-row>div:last-child{grid-column:2}
+    .actionbar{top:6px;padding:10px}
+    .tabs{width:100%}
+    .tabs button{flex:1;justify-content:center}
+    .dl-group{margin-left:0;width:100%}
+    .dl-group .btn-primary,.dl-group .btn-photo{flex:1}
+    .status{text-align:left}
+    .preview-body{padding:14px 8px}
+    .wrap{padding:14px 12px 32px}
+  }
+
   /* ===== THE SHEET (exact top sheet) ===== */
-  .sheet{background:#fff;color:#000;width:794px;min-height:1123px;padding:42px 48px 36px;font-family:"Times New Roman",Times,serif;transform-origin:top left;box-shadow:0 4px 24px rgba(0,0,0,.18)}
+  .sheet{background:#fff;color:#000;width:794px;min-height:1123px;padding:42px 48px 36px;font-family:"Times New Roman",Times,serif;transform-origin:top left;box-shadow:0 6px 34px rgba(0,0,0,.28),0 1px 4px rgba(0,0,0,.18)}
   .sheet *{color:#000}
   .sheet .uni{ text-align:center; }
   .sheet .uni h2{margin:0;font-size:26px;line-height:1.1;letter-spacing:.01em}
@@ -106,117 +126,132 @@
   .sheet .note b{font-weight:800}
   .sheet .sign{margin-top:38px;font-size:14.5px;font-weight:700}
   .sheet .sign .line{display:inline-block;border-bottom:1px solid #000;min-width:230px;height:18px;vertical-align:bottom;margin-left:8px}
-  .foot-note{margin-top:14px;font-size:12.5px;color:var(--muted);text-align:center}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <h1>DIU Assignment <span>Top Sheet</span></h1>
-    <p>Form e information type korlei niche live preview update hobe — tarpor ek click e original DIU format er PDF ba Photo (PNG) download hobe. Individual ar Group, dui version-i ache.</p>
+    <div>
+      <h1>DIU Assignment <span>Top Sheet</span></h1>
+      <p>Form e information type korlei niche preview te sheet ta live fill hoye jabe — tarpor uporer action bar theke ek click ei PDF ba Photo (PNG) download hobe.</p>
+    </div>
     <div class="badges">
       <span class="badge"><b>DIU</b> · CSE Department</span>
       <span class="badge">Rubric-wise · <b>5 Marks</b></span>
       <span class="badge">Output · <b>A4 PDF / PNG</b></span>
     </div>
-
-    <div class="tabs" role="tablist" aria-label="Sheet type">
-      <button role="tab" id="tab-ind" aria-selected="true" onclick="setMode('individual')">👤 Individual Sheet</button>
-      <button role="tab" id="tab-grp" aria-selected="false" onclick="setMode('group')">👥 Group Sheet (5 Members)</button>
-    </div>
   </header>
 
-  <div class="layout">
-    <!-- FORM -->
-    <section class="card form-card" aria-label="Fill the form">
-      <h2 id="formTitle">Individual Assignment — Details</h2>
-      <p id="formSub">1 jon student er jonno. Marks er column gula teacher er jonno blank thakbe.</p>
+  <!-- ACTION BAR -->
+  <div class="actionbar">
+    <div class="tabs" role="tablist" aria-label="Sheet type">
+      <button role="tab" id="tab-ind" aria-selected="true" onclick="setMode('individual')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>Individual</button>
+      <button role="tab" id="tab-grp" aria-selected="false" onclick="setMode('group')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-5.5 6.5-5.5s6.5 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.6"/><path d="M16 14.7c2.9.3 5 1.9 5 4.8"/></svg>Group · 5 Members</button>
+    </div>
+    <div class="dl-group">
+      <button class="btn btn-primary" id="downloadBtn" onclick="downloadPDF()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10 5.5 5.5L17.5 10"/><path d="M4 20h16"/></svg>Download PDF</button>
+      <button class="btn btn-photo" id="downloadPhotoBtn" onclick="downloadPhoto()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4.5 18 5-5 3.5 3.5L17 12l2.5 2.5"/></svg>Download Photo (PNG)</button>
+      <button class="btn btn-ghost" onclick="clearForm()" title="Clear all fields"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M6.5 15.5 15 7l2.5 2.5L9 18H6.5z"/><path d="m13.5 5 2.5-2.5L18.5 5 16 7.5"/></svg>Clear</button>
+    </div>
+    <div class="status" id="status" aria-live="polite"></div>
+  </div>
 
-      <div class="section-label">Course Information</div>
-      <div class="grid2">
-        <div class="field"><label for="courseCode">Course Code</label><input id="courseCode" placeholder="e.g. CSE225" autocomplete="off"></div>
-        <div class="field"><label for="section">Section</label><input id="section" placeholder="e.g. 68_F" autocomplete="off"></div>
-      </div>
-      <div class="field"><label for="courseTitle">Course Title</label><input id="courseTitle" placeholder="e.g. Data Communication" autocomplete="off"></div>
+  <!-- FORM -->
+  <section class="card form-card" aria-label="Fill the form">
+    <h2 id="formTitle">Individual Assignment — Details</h2>
+    <p id="formSub">1 jon student er jonno. Marks er column gula teacher er jonno blank thakbe.</p>
+
+    <div class="section-label">Course Information</div>
+    <div class="grid3">
+      <div class="field"><label for="courseCode">Course Code</label><input id="courseCode" placeholder="e.g. CSE225" autocomplete="off"></div>
+      <div class="field"><label for="section">Section</label><input id="section" placeholder="e.g. 68_F" autocomplete="off"></div>
       <div class="field"><label for="semester">Semester</label><input id="semester" placeholder="e.g. Fall 2026" autocomplete="off"></div>
-      <div class="field"><label for="topic">Topic / Title</label><input id="topic" placeholder="Assignment topic — e.g. Error Detection and Correction" autocomplete="off"></div>
+    </div>
+    <div class="field"><label for="courseTitle">Course Title</label><input id="courseTitle" placeholder="e.g. Data Communication" autocomplete="off"></div>
+    <div class="field"><label for="topic">Topic / Title</label><input id="topic" placeholder="Assignment topic — e.g. Error Detection and Correction" autocomplete="off"></div>
 
-      <div class="section-label">Submitted To</div>
+    <div class="section-label">Submitted To</div>
+    <div class="grid2">
       <div class="field"><label for="teacherName">Teacher Name</label><input id="teacherName" placeholder="e.g. Dr. Md. Fokhray Hossain" autocomplete="off"></div>
       <div class="field"><label for="designation">Designation</label><input id="designation" placeholder="e.g. Professor, Dept. of CSE" autocomplete="off"></div>
+    </div>
 
-      <div class="section-label" id="studentLabel">Submitted By — Student</div>
-      <div id="studentInputs"></div>
+    <div class="section-label" id="studentLabel">Submitted By — Student</div>
+    <div id="studentInputs"></div>
 
-      <div class="actions">
-        <button class="btn btn-primary" id="downloadBtn" onclick="downloadPDF()">⬇ &nbsp;Download PDF</button>
-        <button class="btn btn-photo" id="downloadPhotoBtn" onclick="downloadPhoto()">🖼️ &nbsp;Download Photo (PNG)</button>
-        <button class="btn btn-ghost" onclick="clearForm()">Clear All Fields</button>
-        <div class="status" id="status" aria-live="polite"></div>
-        <p class="hint">PDF ba Photo — dutai A4 size e ashbe. PDF print er jonno, Photo (PNG) share ba submit er jonno shohoj.</p>
+    <p class="form-hint">Type korlei niche preview update hobe. Ready hole uporer <b>Download PDF</b> ba <b>Download Photo (PNG)</b> button chaplei file ta direct download hobe — PDF print er jonno, Photo share ba submit er jonno shohoj.</p>
+  </section>
+
+  <!-- PREVIEW / DOCUMENT VIEWER -->
+  <section class="card viewer" aria-label="Sheet preview">
+    <div class="viewer-bar">
+      <div class="viewer-file">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
+        <span id="fileName">DIU_Top_Sheet_Individual_Assignment.pdf</span>
       </div>
-    </section>
-
-    <!-- PREVIEW -->
-    <section class="card" aria-label="Live preview">
-      <div class="preview-head"><strong>Live Preview</strong><span id="previewTag">Individual · A4</span></div>
-      <div class="preview-body">
-        <div class="sheet-scale" id="sheetScale">
-          <div class="sheet" id="sheet">
-            <div class="uni">
-              <h2>Daffodil International University</h2>
-              <div class="dept">Department of Computer Science and Engineering</div>
-              <div class="fac">Faculty of Science and Information Technology</div>
-              <div class="title">ASSIGNMENT EVALUATION SHEET</div>
-              <div class="subtitle" id="sheetSubtitle">Individual Assessment — Rubric-wise Marks</div>
-            </div>
-
-            <table>
-              <tr><td class="lbl">Course Code:</td><td class="filled" id="pCourseCode"></td><td class="lbl">Course Title:</td><td class="filled" id="pCourseTitle"></td></tr>
-              <tr><td class="lbl">Semester:</td><td class="filled" id="pSemester"></td><td class="lbl">Section:</td><td class="filled" id="pSection"></td></tr>
-              <tr><td class="lbl">Topic/Title:</td><td class="filled" id="pTopic" colspan="3"></td></tr>
-            </table>
-
-            <table>
-              <tr><td class="block-title" colspan="2">Submitted To</td></tr>
-              <tr><td class="lbl">Teacher Name:</td><td class="filled" id="pTeacher"></td></tr>
-              <tr><td class="lbl">Designation:</td><td class="filled" id="pDesignation"></td></tr>
-            </table>
-
-            <table>
-              <tr><td class="block-title" colspan="3">Submitted By</td></tr>
-              <tr><th class="center" style="width:52px">SL</th><th style="width:210px">ID</th><th>Name</th></tr>
-              <tbody id="pStudents"></tbody>
-            </table>
-
-            <div style="margin-top:16px;font-weight:800;font-size:14.5px" id="rubricTitle">Rubric-wise Marks: <span style="font-weight:400;font-style:italic">(To be filled out by the course teacher)</span></div>
-            <table class="rubric">
-              <tr>
-                <td class="left" colspan="2" style="font-weight:700">Assessment Type</td>
-                <td style="font-weight:700">Individual (1)</td>
-                <td colspan="3" style="font-weight:700" id="pAssessType">Individual (4)</td>
-                <td></td><td></td>
-              </tr>
-              <tr>
-                <th style="width:36px">SL</th>
-                <th style="width:118px">Student ID</th>
-                <th>Relevant<br>Knowledge<br>(1)</th>
-                <th>Defining<br>Problem<br>Statement<br>(1)</th>
-                <th>Use of<br>Appropriate<br>Method /<br>Formula<br>(2)</th>
-                <th>Findings /<br>Solution<br>(1)</th>
-                <th style="width:58px">Total<br>(5)</th>
-                <th style="width:92px">Remarks</th>
-              </tr>
-              <tbody id="pRubricRows"></tbody>
-            </table>
-
-            <p class="note" id="pNote"><b>Assessment Note:</b> All criteria (5 marks) will be assessed individually for the student.</p>
-            <p class="sign">Course Teacher Signature with Date: <span class="line"></span></p>
+      <span class="viewer-meta" id="previewTag">Individual · A4</span>
+    </div>
+    <div class="preview-body">
+      <div class="sheet-scale" id="sheetScale">
+        <div class="sheet" id="sheet">
+          <div class="uni">
+            <h2>Daffodil International University</h2>
+            <div class="dept">Department of Computer Science and Engineering</div>
+            <div class="fac">Faculty of Science and Information Technology</div>
+            <div class="title">ASSIGNMENT EVALUATION SHEET</div>
+            <div class="subtitle" id="sheetSubtitle">Individual Assessment — Rubric-wise Marks</div>
           </div>
+
+          <table>
+            <tr><td class="lbl">Course Code:</td><td class="filled" id="pCourseCode"></td><td class="lbl">Course Title:</td><td class="filled" id="pCourseTitle"></td></tr>
+            <tr><td class="lbl">Semester:</td><td class="filled" id="pSemester"></td><td class="lbl">Section:</td><td class="filled" id="pSection"></td></tr>
+            <tr><td class="lbl">Topic/Title:</td><td class="filled" id="pTopic" colspan="3"></td></tr>
+          </table>
+
+          <table>
+            <tr><td class="block-title" colspan="2">Submitted To</td></tr>
+            <tr><td class="lbl">Teacher Name:</td><td class="filled" id="pTeacher"></td></tr>
+            <tr><td class="lbl">Designation:</td><td class="filled" id="pDesignation"></td></tr>
+          </table>
+
+          <table>
+            <tr><td class="block-title" colspan="3">Submitted By</td></tr>
+            <tr><th class="center" style="width:52px">SL</th><th style="width:210px">ID</th><th>Name</th></tr>
+            <tbody id="pStudents"></tbody>
+          </table>
+
+          <div style="margin-top:16px;font-weight:800;font-size:14.5px" id="rubricTitle">Rubric-wise Marks: <span style="font-weight:400;font-style:italic">(To be filled out by the course teacher)</span></div>
+          <table class="rubric">
+            <tr>
+              <td class="left" colspan="2" style="font-weight:700">Assessment Type</td>
+              <td style="font-weight:700">Individual (1)</td>
+              <td colspan="3" style="font-weight:700" id="pAssessType">Individual (4)</td>
+              <td></td><td></td>
+            </tr>
+            <tr>
+              <th style="width:36px">SL</th>
+              <th style="width:118px">Student ID</th>
+              <th>Relevant<br>Knowledge<br>(1)</th>
+              <th>Defining<br>Problem<br>Statement<br>(1)</th>
+              <th>Use of<br>Appropriate<br>Method /<br>Formula<br>(2)</th>
+              <th>Findings /<br>Solution<br>(1)</th>
+              <th style="width:58px">Total<br>(5)</th>
+              <th style="width:92px">Remarks</th>
+            </tr>
+            <tbody id="pRubricRows"></tbody>
+          </table>
+
+          <p class="note" id="pNote"><b>Assessment Note:</b> All criteria (5 marks) will be assessed individually for the student.</p>
+          <p class="sign">Course Teacher Signature with Date: <span class="line"></span></p>
         </div>
       </div>
-    </section>
-  </div>
+    </div>
+    <div class="viewer-foot">
+      <span>Page 1 of 1 · A4 (210 × 297 mm)</span>
+      <span>Ei preview tai PDF ar Photo hishebe download hobe</span>
+    </div>
+  </section>
+
   <p class="foot-note">Daffodil International University · Department of Computer Science and Engineering · Faculty of Science and Information Technology</p>
 </div>
 
@@ -279,6 +314,7 @@ function render(){
   document.getElementById('pTopic').textContent = document.getElementById('topic').value;
   document.getElementById('pTeacher').textContent = document.getElementById('teacherName').value;
   document.getElementById('pDesignation').textContent = document.getElementById('designation').value;
+  document.getElementById('fileName').textContent = outputFileBase() + '.pdf';
 
   var isGroup = mode==='group';
   document.getElementById('sheetSubtitle').textContent = isGroup ? 'Group Assessment — Individual Student Rubric-wise Marks' : 'Individual Assessment — Rubric-wise Marks';
@@ -318,8 +354,9 @@ function clearForm(){
   inputs.forEach(function(id){ document.getElementById(id).value=''; });
   window._students = [{id:'',name:''},{id:'',name:''},{id:'',name:''},{id:'',name:''},{id:'',name:''}];
   buildStudentInputs(); render();
-  document.getElementById('status').textContent = 'Sob field clear hoye geche.';
-  setTimeout(function(){ document.getElementById('status').textContent=''; }, 2500);
+  var status = document.getElementById('status');
+  status.textContent = 'Sob field clear hoye geche.';
+  setTimeout(function(){ status.textContent=''; }, 2500);
 }
 
 async function captureSheetCanvas(){
@@ -347,6 +384,7 @@ function outputFileBase(){
 async function downloadPDF(){
   var btn = document.getElementById('downloadBtn');
   var status = document.getElementById('status');
+  var origHTML = btn.innerHTML;
   status.style.color = '';
   btn.disabled = true; btn.textContent = 'PDF banano hocche…'; status.textContent = '';
   try{
@@ -370,12 +408,13 @@ async function downloadPDF(){
     status.style.color = '#c0392b';
     setTimeout(function(){ status.style.color=''; }, 4000);
   }
-  btn.disabled = false; btn.innerHTML = '⬇ &nbsp;Download PDF';
+  btn.disabled = false; btn.innerHTML = origHTML;
 }
 
 async function downloadPhoto(){
   var btn = document.getElementById('downloadPhotoBtn');
   var status = document.getElementById('status');
+  var origHTML = btn.innerHTML;
   status.style.color = '';
   btn.disabled = true; btn.textContent = 'Photo banano hocche…'; status.textContent = '';
   try{
@@ -393,7 +432,7 @@ async function downloadPhoto(){
     status.style.color = '#c0392b';
     setTimeout(function(){ status.style.color=''; }, 4000);
   }
-  btn.disabled = false; btn.innerHTML = '🖼️ &nbsp;Download Photo (PNG)';
+  btn.disabled = false; btn.innerHTML = origHTML;
 }
 
 // bind common inputs
