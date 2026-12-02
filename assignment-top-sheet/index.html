@@ -42,7 +42,6 @@
   .tabs button svg{width:17px;height:17px}
   .tabs button[aria-selected="true"]{background:var(--green);color:#fff;box-shadow:0 2px 8px rgba(10,107,58,.35)}
   .tabs button:focus-visible,.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-  .dl-group{display:flex;flex-wrap:wrap;gap:9px;margin-left:auto}
   .btn{border:0;border-radius:11px;padding:11px 18px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:9px;font-size:15px;transition:background .15s ease,border-color .15s ease,transform .05s ease}
   .btn:active{transform:translateY(1px)}
   .btn-primary{background:var(--green);color:#fff;box-shadow:0 4px 14px rgba(10,107,58,.30)}
@@ -52,8 +51,26 @@
   .btn-ghost{background:transparent;border:1px solid var(--line);color:var(--muted);font-weight:700;padding:11px 14px}
   .btn-ghost:hover{color:var(--ink);border-color:var(--muted)}
   .btn:disabled{opacity:.6;cursor:wait}
-  .status{flex-basis:100%;font-size:13.5px;min-height:0;color:var(--green);font-weight:600;text-align:right}
+  .status{font-size:13.5px;min-height:0;color:var(--green);font-weight:600}
   .status:empty{display:none}
+  [hidden]{display:none !important}
+
+  /* ---------- Generate step ---------- */
+  .generate-bar{margin-top:20px;padding:20px;display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+  .generate-bar .gen-text{min-width:0;flex:1 1 260px}
+  .generate-bar h2{margin:0 0 3px;font-size:17px}
+  .generate-bar p{margin:0;color:var(--muted);font-size:13.5px}
+  .gen-actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+  .btn-generate{background:var(--green);color:#fff;box-shadow:0 6px 18px rgba(10,107,58,.32);font-size:16.5px;padding:14px 26px;border-radius:12px}
+  .btn-generate:hover{background:var(--green-dark)}
+  .btn-generate svg{width:20px;height:20px}
+  .gen-status{flex-basis:100%}
+
+  /* ---------- Result downloads ---------- */
+  .result-actions{display:flex;flex-wrap:wrap;align-items:center;gap:9px;padding:13px 16px;border-bottom:1px solid var(--line);background:var(--green-soft)}
+  .result-actions .ra-label{font-size:13.5px;font-weight:800;color:var(--green-dark);margin-right:2px}
+  .result-actions .status{margin-left:auto;text-align:right}
+  .dl-group{display:flex;flex-wrap:wrap;gap:9px}
 
   /* ---------- Cards & form ---------- */
   .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);min-width:0;overflow:hidden}
@@ -97,9 +114,12 @@
     .actionbar{top:6px;padding:10px}
     .tabs{width:100%}
     .tabs button{flex:1;justify-content:center}
-    .dl-group{margin-left:0;width:100%}
+    .generate-bar{padding:16px}
+    .gen-actions{width:100%}
+    .btn-generate{flex:1;width:100%}
+    .dl-group{width:100%}
     .dl-group .btn-primary,.dl-group .btn-photo{flex:1}
-    .status{text-align:left}
+    .result-actions .status{margin-left:0;text-align:left;flex-basis:100%}
     .preview-body{padding:14px 8px}
     .wrap{padding:14px 12px 32px}
   }
@@ -133,7 +153,7 @@
   <header class="top">
     <div>
       <h1>DIU Assignment <span>Top Sheet</span></h1>
-      <p>Form e information type korlei niche preview te sheet ta live fill hoye jabe — tarpor uporer action bar theke ek click ei PDF ba Photo (PNG) download hobe.</p>
+      <p>Sob information form e type koro — tarpor niche <b>Generate Cover Page</b> button chaplei tomar filled cover page toiri hoye jabe, shekhan thekei PDF ba Photo (PNG) download korte parba.</p>
     </div>
     <div class="badges">
       <span class="badge"><b>DIU</b> · CSE Department</span>
@@ -142,18 +162,12 @@
     </div>
   </header>
 
-  <!-- ACTION BAR -->
+  <!-- TYPE TABS — no download options up here; downloads come after generating -->
   <div class="actionbar">
     <div class="tabs" role="tablist" aria-label="Sheet type">
       <button role="tab" id="tab-ind" aria-selected="true" onclick="setMode('individual')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>Individual</button>
       <button role="tab" id="tab-grp" aria-selected="false" onclick="setMode('group')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-5.5 6.5-5.5s6.5 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.6"/><path d="M16 14.7c2.9.3 5 1.9 5 4.8"/></svg>Group · 5 Members</button>
     </div>
-    <div class="dl-group">
-      <button class="btn btn-primary" id="downloadBtn" onclick="downloadPDF()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10 5.5 5.5L17.5 10"/><path d="M4 20h16"/></svg>Download PDF</button>
-      <button class="btn btn-photo" id="downloadPhotoBtn" onclick="downloadPhoto()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4.5 18 5-5 3.5 3.5L17 12l2.5 2.5"/></svg>Download Photo (PNG)</button>
-      <button class="btn btn-ghost" onclick="clearForm()" title="Clear all fields"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M6.5 15.5 15 7l2.5 2.5L9 18H6.5z"/><path d="m13.5 5 2.5-2.5L18.5 5 16 7.5"/></svg>Clear</button>
-    </div>
-    <div class="status" id="status" aria-live="polite"></div>
   </div>
 
   <!-- FORM -->
@@ -179,17 +193,38 @@
     <div class="section-label" id="studentLabel">Submitted By — Student</div>
     <div id="studentInputs"></div>
 
-    <p class="form-hint">Type korlei niche preview update hobe. Ready hole uporer <b>Download PDF</b> ba <b>Download Photo (PNG)</b> button chaplei file ta direct download hobe — PDF print er jonno, Photo share ba submit er jonno shohoj.</p>
+    <p class="form-hint">Sob field fill kora shesh hole niche <b>Generate Cover Page</b> button ta chapo — cover page toiri hole shekhan thekei PDF ba Photo download korte parba.</p>
   </section>
 
-  <!-- PREVIEW / DOCUMENT VIEWER -->
-  <section class="card viewer" aria-label="Sheet preview">
+  <!-- GENERATE STEP -->
+  <section class="card generate-bar" aria-label="Generate cover page">
+    <div class="gen-text">
+      <h2>Sob input deya shesh?</h2>
+      <p>Button ta chaplei niche tomar filled cover page toiri hoye jabe.</p>
+    </div>
+    <div class="gen-actions">
+      <button class="btn btn-generate" id="generateBtn" onclick="generateCoverPage()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3"/><path d="M18.4 5.6l-2.1 2.1"/><path d="M21 12h-3"/><path d="M18.4 18.4l-2.1-2.1"/><path d="M12 18v3"/><path d="M7.8 16.3l-2.2 2.1"/><path d="M6 12H3"/><path d="M7.8 7.7 5.6 5.6"/></svg>Generate Cover Page</button>
+      <button class="btn btn-ghost" onclick="clearForm()" title="Clear all fields"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M6.5 15.5 15 7l2.5 2.5L9 18H6.5z"/><path d="m13.5 5 2.5-2.5L18.5 5 16 7.5"/></svg>Clear</button>
+    </div>
+    <div class="status gen-status" id="genStatus" aria-live="polite"></div>
+  </section>
+
+  <!-- GENERATED COVER PAGE — hidden until Generate is clicked -->
+  <section class="card viewer" id="resultSection" aria-label="Generated cover page" hidden>
     <div class="viewer-bar">
       <div class="viewer-file">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
         <span id="fileName">DIU_Top_Sheet_Individual_Assignment.pdf</span>
       </div>
       <span class="viewer-meta" id="previewTag">Individual · A4</span>
+    </div>
+    <div class="result-actions">
+      <span class="ra-label">Tomar cover page ready — ekhan theke download koro:</span>
+      <div class="dl-group">
+        <button class="btn btn-primary" id="downloadBtn" onclick="downloadPDF()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10 5.5 5.5L17.5 10"/><path d="M4 20h16"/></svg>Download PDF</button>
+        <button class="btn btn-photo" id="downloadPhotoBtn" onclick="downloadPhoto()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4.5 18 5-5 3.5 3.5L17 12l2.5 2.5"/></svg>Download Photo (PNG)</button>
+      </div>
+      <div class="status" id="status" aria-live="polite"></div>
     </div>
     <div class="preview-body">
       <div class="sheet-scale" id="sheetScale">
@@ -342,19 +377,42 @@ function fitSheet(){
   var scaler = document.getElementById('sheetScale');
   var sheet = document.getElementById('sheet');
   if(!scaler || !sheet) return;
+  var result = document.getElementById('resultSection');
+  if(result && result.hidden) return; // hidden until generated — nothing to fit yet
   var avail = scaler.parentElement.clientWidth - 36;
   if(avail <= 0) avail = scaler.clientWidth;
+  if(avail <= 0) return;
   var scale = Math.min(1, avail / 794);
   sheet.style.transform = 'scale(' + scale + ')';
   scaler.style.width = (794 * scale) + 'px';
   scaler.style.height = (sheet.offsetHeight * scale) + 'px';
 }
 
+var generated = false;
+function generateCoverPage(){
+  render(); // make sure the sheet reflects the latest inputs
+  generated = true;
+  var result = document.getElementById('resultSection');
+  result.hidden = false;
+  var status = document.getElementById('status');
+  if(status) status.textContent = '';
+  // fit after the section becomes visible, then bring it into view
+  requestAnimationFrame(function(){
+    fitSheet();
+    setTimeout(fitSheet, 60);
+    result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+}
+
 function clearForm(){
   inputs.forEach(function(id){ document.getElementById(id).value=''; });
   window._students = [{id:'',name:''},{id:'',name:''},{id:'',name:''},{id:'',name:''},{id:'',name:''}];
+  generated = false;
+  document.getElementById('resultSection').hidden = true;
+  var dlStatus = document.getElementById('status');
+  if(dlStatus) dlStatus.textContent = '';
   buildStudentInputs(); render();
-  var status = document.getElementById('status');
+  var status = document.getElementById('genStatus');
   status.textContent = 'Sob field clear hoye geche.';
   setTimeout(function(){ status.textContent=''; }, 2500);
 }
